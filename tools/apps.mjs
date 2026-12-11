@@ -97,7 +97,7 @@ export const SECURITY_EMAIL = 'security@notechdebt.dev';
 export const APPS = [
   {
     name: 'Pearl – Mermaid Diagrams for Confluence',
-    docs: 'pearl', logo: 'pearl-logo', marketplace: null,
+    docs: 'pearl', logo: 'pearl-logo', marketplace: 'https://marketplace.atlassian.com/apps/1830219495/pearl-mermaid-diagrams-for-confluence',
     tagline: 'Sharp, zoomable Mermaid diagrams in Confluence: paste from any AI tool, edit with a live preview, and export PDFs without blur.',
     product: 'Confluence Cloud',
     platform: 'Atlassian Forge, Runs on Atlassian',
@@ -125,7 +125,7 @@ export const APPS = [
   },
   OPAL_LIVE && {
     name: 'Opal – Markdown for Confluence',
-    docs: 'opal', logo: 'opal-logo', marketplace: null,
+    docs: 'opal', logo: 'opal-logo', marketplace: 'https://marketplace.atlassian.com/apps/588271328/opal-markdown-for-confluence',
     tagline: 'Markdown in Confluence that search can find, with a live preview, Mermaid diagrams, real Word and PDF exports, and no lock-in.',
     product: 'Confluence Cloud',
     platform: 'Atlassian Forge, Runs on Atlassian',

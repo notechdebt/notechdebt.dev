@@ -41,6 +41,11 @@ const figure = (f) => (f ? ['figure', f.slug, { alt: f.alt, caption: f.caption }
 // Set to null to leave Opal out of every /apps/ page (for example while holding the page back).
 export const OPAL_LIVE = '16 November 2026';
 
+// ---------- Jade ----------
+// The date Jade's docs page and its cards on the support, privacy and security pages went live
+// (null leaves Jade out of every /apps/ page). Jade is free: no licence, so no price and nothing locked.
+export const JADE_LIVE = '20 December 2026';
+
 // ---------- Demo videos ----------
 // The MP4s live on media.notechdebt.dev (the notechdebt/media repo on GitHub Pages, its DNS record set to
 // DNS only), not on this site: Cloudflare's CDN terms don't allow serving video through it. A page's `video`
@@ -85,8 +90,8 @@ const OPAL_VIDEO = {
 };
 
 export const VENDOR = 'notechdebt';
-// "Last updated" on every /apps/ page: the newest of Pearl's release date and Opal's.
-export const UPDATED = [by(PEARL_SHIPPED), OPAL_LIVE].filter(Boolean)
+// "Last updated" on every /apps/ page: the newest of Pearl's release date, Opal's and Jade's.
+export const UPDATED = [by(PEARL_SHIPPED), OPAL_LIVE, JADE_LIVE].filter(Boolean)
   .sort((x, y) => Date.parse(x) - Date.parse(y)).at(-1);
 export const SUPPORT_EMAIL = 'support@notechdebt.dev';
 export const SECURITY_EMAIL = 'security@notechdebt.dev';
@@ -135,6 +140,19 @@ export const APPS = [
     outside: 'Nothing',
     permissions: 'App storage; a read-only check of whether the current user can edit a page; reading Markdown files attached to the page a block is on; reading and writing a page only when a user runs one of Opal\'s page actions, as that user',
     unlicensed: 'Read-only: blocks keep rendering and exporting, and turning them into Confluence content keeps working; editing and converting Markdown macros return when the licence is active',
+  },
+  JADE_LIVE && {
+    name: 'Jade – Markdown notes for Jira dashboards',
+    docs: 'jade', logo: 'jade-logo', marketplace: null,
+    tagline: 'Free Markdown notes for the new Jira dashboards, with callouts, checklists, links to work items and Mermaid diagrams.',
+    product: 'Jira Cloud',
+    platform: 'Atlassian Forge, Runs on Atlassian',
+    stores: 'Nothing. Each note is saved by Jira as part of its dashboard widget.',
+    where: 'Your Jira site, with the dashboard',
+    kept: 'For as long as the widget is on the dashboard',
+    outside: 'Nothing',
+    permissions: 'None: no access to work items, projects, users or app storage',
+    unlicensed: 'Not applicable: Jade is free, with nothing locked',
   },
 ].filter(Boolean);
 
@@ -188,6 +206,17 @@ const OPAL_SHOTS = {
   file: opalShot({ slug: 'opal-attached-file', alt: 'Opal\'s editor with Source set to Attached file, listing README.md and CHANGELOG.md from the page, and a preview of the README with a note, a bash code block and a settings table', caption: 'Show a README attached to the page; the block follows each new version of the file.' }),
   export: opalShot({ slug: 'opal-export', alt: 'The runbook as exported to Word and PDF, with a native warning panel, headings, a flowchart image and a table, beside the Turn Opal blocks into Confluence content window listing two blocks', caption: 'Exports keep real headings, panels, tables and diagrams; turning blocks into Confluence content takes one click.' }),
   migration: opalShot({ slug: 'opal-migration', alt: 'The Convert Markdown macros to Opal window listing three Markdown macros on a page, beside the deploy guide after converting: the same Markdown as an Opal block with a tip callout, numbered steps and a command', caption: 'Three Markdown macros converted in one step; the Markdown stays exactly as written.' }),
+};
+
+// Jade's screenshots: its Marketplace highlight and extra images (jade/marketing/*-1840x900.png), each
+// shown once all four sizes are in img/ (sh tools/app-shot.sh <png> <slug>).
+const jadeShot = (s) => shot('base', s);
+const JADE_SHOTS = {
+  dashboard: jadeShot({ slug: 'jade-dashboard', alt: 'A Jira dashboard called Team Payments with three Jade notes: a sprint goal with a note callout, a checklist of work items and a pie chart; an on-call table with a triage flowchart; and team announcements with callouts and pinned work items' }),
+  editor: jadeShot({ slug: 'jade-editor', alt: 'Jade in Jira\'s edit panel: the six starter notes offered while a note is empty, the Markdown of a release plan with a Gantt chart and a checklist, and the widget showing the result', caption: 'Pick a starter note, write Markdown, and the widget follows as you type.' }),
+  diagrams: jadeShot({ slug: 'jade-diagrams', alt: 'A Jade note with work item keys linked in a table, a warning callout and a checklist, beside one Mermaid flowchart drawn in the five styles Soft, Bold, Minimal, Sketch and Classic', caption: 'Work item keys become links; diagrams come in five styles.' }),
+  fullscreen: jadeShot({ slug: 'jade-fullscreen', alt: 'A triage flowchart from a Jade note opened full screen, with the zoom toolbar in the corner', caption: 'Open any diagram full screen to zoom and pan.' }),
+  lightDark: jadeShot({ slug: 'jade-light-dark', alt: 'The same on-call note in Jira\'s light theme with its flowchart in the Soft style, and in the dark theme in the Bold style', caption: 'Notes follow Jira\'s light and dark themes.' }),
 };
 
 const pagesSource = [
@@ -427,6 +456,70 @@ const pagesSource = [
           'Confluence\'s search index takes about 250,000 characters of a block; in longer blocks Opal keeps the first 240,000 characters and each later word once, so the words are still found',
           'Exports include images for up to 20 diagrams per block; diagrams beyond that, or in places such as tables, export as code',
           'The page actions work on pages; blog posts aren\'t supported yet',
+        ]],
+        ['p', 'Questions or problems: <a href="/apps/support/">support</a>, answered 24/7.', { html: true }],
+      ] },
+    ],
+  },
+  JADE_LIVE && {
+    slug: 'jade',
+    name: 'Jade',
+    title: 'Jade – Markdown notes for Jira dashboards: Documentation | notechdebt',
+    description: 'How to use Jade on Jira Cloud dashboards: Markdown notes with a live preview, starter notes, links to work items and Mermaid diagrams. Free.',
+    one: 'Jade – Markdown notes for Jira dashboards puts Markdown on the new Jira dashboards: callouts, checklists, tables, highlighted code and Mermaid diagrams, with work item keys turned into links. It is free, stores nothing and asks for no permissions.',
+    meta: 'Documentation for Jade on Jira Cloud.',
+    hero: JADE_SHOTS.dashboard,
+    og: 'jade',
+    ogSub: 'Free Markdown notes for Jira dashboards, with Mermaid diagrams and links to work items.',
+    sections: [
+      { id: 'add', label: 'GET STARTED', h2: 'Add a note to a dashboard', blocks: [
+        ['p', 'Jade is a widget for Jira\'s new dashboards.'],
+        ['ul', [
+          'Open a dashboard and select Edit, then Add widget',
+          'Choose Jade – Markdown note; the gallery shows a sample note',
+          'Write Markdown in the panel, paste it from any AI chat, or start from a template, then select Add (or Save when changing a note)',
+          'Select Done to leave the dashboard\'s edit mode',
+        ]],
+        ['p', 'To change a note later, edit the dashboard, open the widget\'s ••• menu and choose Edit. Add as many Jade widgets to a dashboard as you like.'],
+      ] },
+      { id: 'edit', label: 'EDITOR', h2: 'Write with a live preview', blocks: [
+        ['p', 'Jira\'s edit panel shows Jade\'s editor, and the widget on the dashboard updates while you type. Headings, lists, links and code are coloured so the structure stands out. The bar at the top shows how much of the note\'s 32 KB you have used.'],
+        ['p', 'While a note is empty, Start from a template offers six notes to adapt: Announcements, Useful links, On-call, Sprint goal, Release plan and How we work. An AI answer wrapped in a ```markdown fence is unwrapped when you paste it.'],
+        figure(JADE_SHOTS.editor),
+      ] },
+      { id: 'markdown', label: 'MARKDOWN', h2: 'What Jade shows', blocks: [
+        ['p', 'Jade reads GitHub-flavoured Markdown: headings, emphasis, lists, links, quotes, tables, task lists and strikethrough, plus:'],
+        ['table', ['You write', 'Jade shows'], [
+          ['A work item key such as ABC-123', 'A link to the work item (see Work items below)'],
+          ['A code fence with a language, such as ```bash', 'Highlighted code with its language and a Copy button'],
+          ['> [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or [!CAUTION]', 'Coloured callouts, as on GitHub'],
+          ['- [ ] and - [x]', 'Checklists with open and ticked boxes'],
+          ['Text[^1] and [^1]: the note', 'Footnotes, listed at the end of the note'],
+          ['$…$ and $$…$$', 'Maths, typeset with KaTeX; prices like $5 stay text'],
+          ['A code fence marked mermaid', 'A diagram (see Diagrams below)'],
+        ]],
+        ['p', 'Jira gives each widget a fixed height, so a long note scrolls inside it. Images from other websites are shown as links rather than loaded, and HTML in the Markdown is shown as text rather than run.'],
+      ] },
+      { id: 'links', label: 'WORK ITEMS', h2: 'Links to work items', blocks: [
+        ['p', 'Work item keys in the text, such as ABC-123, link to the work item on your Jira site. Keys inside links and code stay as written, and look-alikes such as ISO-9001, UTF-8, SHA-256 or CVE numbers are left alone.'],
+        ['p', 'Links to pages of your own Jira site open in the same tab; links to other websites and email addresses open in a new tab.'],
+        figure(JADE_SHOTS.diagrams),
+      ] },
+      { id: 'diagrams', label: 'DIAGRAMS', h2: 'Mermaid diagrams', blocks: [
+        ['p', 'A code fence marked mermaid becomes a diagram, drawn with the same engine and styles as <a href="/apps/pearl/">Pearl</a>, our Mermaid app for Confluence. Flowcharts, Gantt charts, pie charts, sequence diagrams and every other Mermaid type work.', { html: true }],
+        ['p', 'When a note has diagrams, Diagram style appears in the editor: Soft, Bold, Minimal, Sketch or Classic. The style applies to every diagram in the note and has a light and a dark version that follows Jira\'s theme.'],
+        ['p', 'On the dashboard, hover a diagram for its toolbar: zoom out, fit, zoom in and full screen. In full screen, scrolling zooms, dragging pans and Esc closes.'],
+        figure(JADE_SHOTS.fullscreen),
+        figure(JADE_SHOTS.lightDark),
+      ] },
+      { id: 'data', label: 'DATA', h2: 'Data and privacy', blocks: [
+        ['p', 'Jade has no server and no storage of its own. Each note is saved by Jira as part of its dashboard widget, so it stays on your site with the dashboard, and it is shown in your browser. Jade asks for no permissions: it can\'t read work items, projects or users, and sends nothing outside Atlassian. Details: <a href="/apps/privacy/">privacy policy</a> and <a href="/apps/security/">security policy</a>.', { html: true }],
+      ] },
+      { id: 'limits', label: 'LIMITS', h2: 'Known limits', blocks: [
+        ['ul', [
+          'Jade works on Jira\'s new dashboards; classic dashboards don\'t show widgets',
+          'A note holds up to 32,000 bytes, about 30,000 characters of English text; split a longer note across two widgets',
+          'Work item keys are linked without checking that the work item exists, so a key that doesn\'t exist leads to Jira\'s not-found page',
         ]],
         ['p', 'Questions or problems: <a href="/apps/support/">support</a>, answered 24/7.', { html: true }],
       ] },

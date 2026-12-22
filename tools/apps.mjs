@@ -46,6 +46,11 @@ export const OPAL_LIVE = '16 November 2026';
 // (null leaves Jade out of every /apps/ page). Jade is free: no licence, so no price and nothing locked.
 export const JADE_LIVE = '20 December 2026';
 
+// ---------- Onyx ----------
+// The date Onyx's docs page and its cards on the support, privacy and security pages went live
+// (null leaves Onyx out of every /apps/ page).
+export const ONYX_LIVE = '22 December 2026';
+
 // ---------- Demo videos ----------
 // The MP4s live on media.notechdebt.dev (the notechdebt/media repo on GitHub Pages, its DNS record set to
 // DNS only), not on this site: Cloudflare's CDN terms don't allow serving video through it. A page's `video`
@@ -90,8 +95,8 @@ const OPAL_VIDEO = {
 };
 
 export const VENDOR = 'notechdebt';
-// "Last updated" on every /apps/ page: the newest of Pearl's release date, Opal's and Jade's.
-export const UPDATED = [by(PEARL_SHIPPED), OPAL_LIVE, JADE_LIVE].filter(Boolean)
+// "Last updated" on every /apps/ page: the newest of Pearl's release date, Opal's, Jade's and Onyx's.
+export const UPDATED = [by(PEARL_SHIPPED), OPAL_LIVE, JADE_LIVE, ONYX_LIVE].filter(Boolean)
   .sort((x, y) => Date.parse(x) - Date.parse(y)).at(-1);
 export const SUPPORT_EMAIL = 'support@notechdebt.dev';
 export const SECURITY_EMAIL = 'security@notechdebt.dev';
@@ -153,6 +158,19 @@ export const APPS = [
     outside: 'Nothing',
     permissions: 'None: no access to work items, projects, users or app storage',
     unlicensed: 'Not applicable: Jade is free, with nothing locked',
+  },
+  ONYX_LIVE && {
+    name: 'Onyx – PlantUML Diagrams for Confluence',
+    docs: 'onyx', logo: 'onyx-logo', marketplace: null,
+    tagline: 'PlantUML diagrams drawn inside Atlassian, with a live editor, C4 built in and one-click conversion of Data Center PlantUML macros.',
+    product: 'Confluence Cloud',
+    platform: 'Atlassian Forge, Runs on Atlassian',
+    stores: 'Export images (PNG and SVG) of saved diagrams, with the page id and the dates they were saved and last used. The PlantUML code and its plain-text copy for search are saved by Confluence in your page.',
+    where: 'Atlassian Forge storage for your Confluence site',
+    kept: 'Replaced when a diagram is saved again; deleted after 12 months without being saved or exported',
+    outside: 'Nothing',
+    permissions: 'App storage; a read-only check of whether the current user can edit a page; reading and writing a page only when a user runs Onyx\'s page action, as that user',
+    unlicensed: 'Read-only: diagrams keep rendering and exporting; editing and converting PlantUML macros return when the licence is active',
   },
 ].filter(Boolean);
 
@@ -217,6 +235,17 @@ const JADE_SHOTS = {
   diagrams: jadeShot({ slug: 'jade-diagrams', alt: 'A Jade note with work item keys linked in a table, a warning callout and a checklist, beside one Mermaid flowchart drawn in the five styles Soft, Bold, Minimal, Sketch and Classic', caption: 'Work item keys become links; diagrams come in five styles.' }),
   fullscreen: jadeShot({ slug: 'jade-fullscreen', alt: 'A triage flowchart from a Jade note opened full screen, with the zoom toolbar in the corner', caption: 'Open any diagram full screen to zoom and pan.' }),
   lightDark: jadeShot({ slug: 'jade-light-dark', alt: 'The same on-call note in Jira\'s light theme with its flowchart in the Soft style, and in the dark theme in the Bold style', caption: 'Notes follow Jira\'s light and dark themes.' }),
+};
+
+// Onyx's screenshots: its Marketplace highlight and extra images (onyx/marketing/*-1840x900.png).
+const onyxShot = (s) => shot('base', s);
+const ONYX_SHOTS = {
+  diagrams: onyxShot({ slug: 'onyx-diagrams', alt: 'A sequence diagram of placing an order drawn by Onyx on a Confluence page, with its toolbar, next to a class diagram of accounts and a mind map of a product launch' }),
+  editor: onyxShot({ slug: 'onyx-editor', alt: 'The Onyx editor: the PlantUML code of a help desk use case diagram with coloured syntax on the left, the template menu above it, and the live preview of the diagram on the right', caption: 'PlantUML on the left, the diagram on the right, updating as you type.' }),
+  migration: onyxShot({ slug: 'onyx-migration', alt: 'The Convert PlantUML to Onyx window listing a page\'s PlantUML macros with a preview of each, beside the converted sequence diagram', caption: 'PlantUML macros from Data Center, previewed and converted in one step.' }),
+  fullscreen: onyxShot({ slug: 'onyx-fullscreen', alt: 'A component diagram of a web shop opened full screen, with the toolbar in the corner and a hint to scroll or pinch to zoom', caption: 'Open any diagram full screen to zoom and pan.' }),
+  lightDark: onyxShot({ slug: 'onyx-light-dark', alt: 'The same class diagram in Confluence\'s light theme and in its dark theme', caption: 'Diagrams follow Confluence\'s light and dark themes.' }),
+  c4: onyxShot({ slug: 'onyx-c4', alt: 'A C4 container diagram of an online shop drawn by Onyx: a customer, a web app, an API, a database and an external payment provider', caption: 'The C4 library ships with Onyx, so nothing is fetched from the internet.' }),
 };
 
 const pagesSource = [
@@ -520,6 +549,80 @@ const pagesSource = [
           'Jade works on Jira\'s new dashboards; classic dashboards don\'t show widgets',
           'A note holds up to 32,000 bytes, about 30,000 characters of English text; split a longer note across two widgets',
           'Work item keys are linked without checking that the work item exists, so a key that doesn\'t exist leads to Jira\'s not-found page',
+        ]],
+        ['p', 'Questions or problems: <a href="/apps/support/">support</a>, answered 24/7.', { html: true }],
+      ] },
+    ],
+  },
+  ONYX_LIVE && {
+    slug: 'onyx',
+    name: 'Onyx',
+    title: 'Onyx – PlantUML Diagrams for Confluence: Documentation | notechdebt',
+    description: 'How to use Onyx in Confluence Cloud: PlantUML diagrams drawn inside Atlassian, a live editor, C4 and other libraries, exports, and converting Data Center PlantUML macros.',
+    one: 'Onyx – PlantUML Diagrams for Confluence draws PlantUML on Confluence Cloud pages with the official PlantUML engine, running in your browser. Your diagram code never goes to a PlantUML server, and PlantUML macros migrated from Data Center convert in one step.',
+    meta: 'Documentation for Onyx on Confluence Cloud.',
+    hero: ONYX_SHOTS.diagrams,
+    og: 'onyx',
+    ogSub: 'PlantUML diagrams in Confluence Cloud, drawn inside Atlassian, with a live editor and one-click migration from Data Center.',
+    sections: [
+      { id: 'insert', label: 'GET STARTED', h2: 'Insert a PlantUML diagram', blocks: [
+        ['ul', [
+          'In the Confluence editor, type /PlantUML or /Onyx and choose Onyx – PlantUML diagram',
+          'Write PlantUML, paste it from any AI chat as-is (a ```plantuml fence is unwrapped for you), or start from a template',
+          'Select Save, or press Ctrl+Enter (Cmd+Enter on Mac); then publish the page as usual',
+        ]],
+        ['p', 'To change a diagram later, select it in the page editor and choose the pencil icon.'],
+      ] },
+      { id: 'edit', label: 'EDITOR', h2: 'Write with a live preview', blocks: [
+        ['p', 'The editor shows your PlantUML on one side and the diagram on the other, updating as you type. Keywords, arrows, strings and comments are coloured so the structure stands out. @startuml and @enduml are optional: Onyx adds them when they are missing. If the code has an error, the message under the preview names its line.'],
+        ['p', 'The template menu offers ten diagrams to adapt: sequence, class, components and services, activity, state machine, use cases, database tables (ER), C4 container, project plan (Gantt) and mind map.'],
+        figure(ONYX_SHOTS.editor),
+      ] },
+      { id: 'diagrams', label: 'DIAGRAMS', h2: 'What Onyx draws', blocks: [
+        ['p', 'Onyx runs the official PlantUML engine, compiled to JavaScript, in the reader\'s browser. It draws sequence, class, activity, state, component, deployment, use case, object, ER, timing, Gantt, mind map, work breakdown, JSON, YAML and wireframe (salt) diagrams, with PlantUML\'s themes and skinparams.'],
+        ['p', 'These standard libraries ship with Onyx and work with !include, without fetching anything from the internet:'],
+        ['table', ['You write', 'Library'], [
+          ['!include <C4/C4_Container> (and the other C4 files)', 'The C4 model: context, container, component and deployment diagrams'],
+          ['!include <archimate/Archimate>', 'ArchiMate'],
+        ]],
+        ['p', 'Other libraries, such as the cloud provider icon sets, aren\'t included yet; a diagram that uses one shows a "cannot include" message.'],
+        figure(ONYX_SHOTS.c4),
+      ] },
+      { id: 'view', label: 'ON THE PAGE', h2: 'Zoom, full screen and downloads', blocks: [
+        ['p', 'Hover a diagram for its toolbar: download, zoom out, fit, zoom in and full screen. Download offers a PNG, an SVG or a copy of the diagram as an image, named after the diagram\'s title. In full screen, scrolling zooms, dragging pans and Esc closes. Links in the diagram, written as [[https://…]], open in a new tab.'],
+        ['p', 'Diagrams follow Confluence\'s light and dark themes.'],
+        figure(ONYX_SHOTS.fullscreen),
+        figure(ONYX_SHOTS.lightDark),
+      ] },
+      { id: 'export', label: 'EXPORT AND SEARCH', h2: 'PDF, Word, page history and search', blocks: [
+        ['p', 'When you save a diagram, the editor also saves images of it for exports: PDF gets a vector image, Word and page history a high-resolution PNG. A diagram that has never been saved in Onyx\'s editor, such as one just converted, or one with an error, exports as its PlantUML code until you open it and select Save.'],
+        ['p', 'Onyx also saves the diagram\'s words, such as participant names, labels and notes, for Confluence\'s search index, so pages turn up for the text inside their diagrams.'],
+      ] },
+      { id: 'migrate', label: 'MIGRATE', h2: 'Moving from Data Center', blocks: [
+        ['p', 'PlantUML macros from Confluence Server or Data Center have no Cloud version and show an error after migration. Onyx converts them, and PlantUML code blocks, in place. On the page, open ••• → Apps → Convert PlantUML to Onyx.'],
+        ['ul', [
+          'Onyx lists every PlantUML macro and PlantUML code block on the page with a preview, so you can see how each will look before converting',
+          'Untick any you want to keep as they are, then select Convert; Onyx saves the page as you, with the version note "Onyx: converted … PlantUML diagrams", and the page history keeps the old version',
+          'Diagrams Onyx can\'t draw are listed and left as they are: ditaa, Graphviz dot and jcckit diagrams, and diagrams that include a file or a web address',
+          'Code blocks inside panels, lists or quotes are left too, because Confluence doesn\'t allow apps there; move them out to convert them',
+          'You need permission to edit the page, and an active licence. If someone changes the page while the window is open, Onyx changes nothing and asks you to open the action again',
+        ]],
+        figure(ONYX_SHOTS.migration),
+      ] },
+      { id: 'licence', label: 'LICENSING', h2: 'Without an active licence', blocks: [
+        ['p', 'Diagrams stay visible and keep exporting, so no page ever breaks. Creating or changing diagrams and converting PlantUML macros need an active Onyx subscription; they return as soon as it is active again.'],
+      ] },
+      { id: 'data', label: 'DATA', h2: 'Data and privacy', blocks: [
+        ['p', 'Onyx runs on Atlassian\'s Forge platform and sends nothing outside Atlassian: the PlantUML engine and its libraries are part of the app and run in your browser, so no diagram code goes to a PlantUML server. The code, and the plain-text copy used for search, is saved by Confluence in your page. Export images of each saved diagram, with the page id and save dates, are kept in Forge storage for your site; these are the data in scope for data residency. Onyx writes to a page only when someone runs its page action, as that person. Details: <a href="/apps/privacy/">privacy policy</a> and <a href="/apps/security/">security policy</a>.', { html: true }],
+      ] },
+      { id: 'limits', label: 'LIMITS', h2: 'Known limits', blocks: [
+        ['ul', [
+          'Onyx lays out diagrams with PlantUML\'s built-in layout engine rather than Graphviz, so a large class or component diagram can be arranged differently from a server-drawn one',
+          'ditaa and raw Graphviz dot diagrams aren\'t supported',
+          '!include works for the bundled C4 and ArchiMate libraries; files, web addresses and other libraries can\'t be included',
+          'A diagram holds up to 50,000 characters of code',
+          'Public links to Confluence pages don\'t show Onyx diagrams: Confluence hides every app\'s macros there. Guests and anonymous visitors in public spaces do see them',
+          'The page action works on pages; blog posts aren\'t supported yet',
         ]],
         ['p', 'Questions or problems: <a href="/apps/support/">support</a>, answered 24/7.', { html: true }],
       ] },

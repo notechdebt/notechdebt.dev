@@ -240,12 +240,12 @@ function appPage(pg) {
   const main = `  <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/apps/">Apps</a><span aria-hidden="true">/</span><span aria-current="page">${esc(pg.name)}</span></nav>
     <div class="pv-head" data-sr="up">
-      <div><span class="label">${esc(VENDOR.toUpperCase())} · ATLASSIAN MARKETPLACE APPS</span><h1>${esc(pg.name)}</h1></div>
+      <div><span class="label">${esc(VENDOR.toUpperCase())} · ${pg.guide ? 'GUIDE' : 'ATLASSIAN MARKETPLACE APPS'}</span><h1>${esc(pg.name)}</h1></div>
       <p class="pv-one">${esc(pg.one)}</p>
     </div>
 ${pg.video ? appVideo(pg) : pg.hero ? `    <div class="app-hero" data-sr="scale">${appFigure(pg.hero.slug, pg.hero.alt, '', '(max-width: 1312px) calc(100vw - 32px), 1280px', ' fetchpriority="high"')}</div>\n` : ''}    <div class="legal">
 ${pg.sections.map((sec) => `      <section id="${sec.id}" data-sr="up"><span class="label">${esc(sec.label)}</span><h2>${esc(sec.h2)}</h2>${sec.blocks.map((b) => appBlock(b)).join('')}</section>`).join('\n')}
-      <p class="legal-meta">Last updated ${esc(APPS_UPDATED)}. ${esc(pg.meta ?? `Applies to every ${VENDOR} app on the Atlassian Marketplace.`)} Also see: ${others}.</p>
+      <p class="legal-meta">Last updated ${esc(pg.updated ?? APPS_UPDATED)}. ${esc(pg.meta ?? `Applies to every ${VENDOR} app on the Atlassian Marketplace.`)} Also see: ${others}.</p>
     </div>
   </div>
 `;
@@ -258,6 +258,7 @@ ${pg.sections.map((sec) => `      <section id="${sec.id}" data-sr="up"><span cla
       '@graph': [
         {
           '@type': 'WebPage', '@id': url + '#webpage', url, name: pg.title, description: pg.description, inLanguage: 'en', isPartOf: { '@id': SITE + '/#website' }, breadcrumb: { '@id': url + '#breadcrumb' },
+          ...(pg.published ? { datePublished: pg.published, author: { '@id': SITE + '/#kristo' }, publisher: { '@id': SITE + '/#org' } } : {}),
           ...(pg.hero ? { primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE}/img/${pg.hero.slug}.webp`, width: SHOT[0], height: SHOT[1] } } : {}),
           ...(pg.video ? { video: { '@id': url + '#video' } } : {})
         },
@@ -274,7 +275,9 @@ function appsHub() {
   const path = '/apps/';
   const url = SITE + path;
   const apps = APPS.filter((a) => a.docs).map((a) => ({ ...a, pg: appPages.find((p) => p.slug === a.docs) })).filter((a) => a.pg);
-  const vendor = appPages.filter((p) => !APPS.some((a) => a.docs === p.slug));
+  const guides = appPages.filter((p) => p.guide);
+  const vendor = appPages.filter((p) => !p.guide && !APPS.some((a) => a.docs === p.slug));
+  const links = (ps) => `<ul class="results hub-links">${ps.map((p) => `<li><span><a href="/apps/${p.slug}/">${esc(p.name)}</a>: ${esc(p.description.replace(/ \| notechdebt$/, ''))}</span></li>`).join('')}</ul>`;
   const tiles = apps.map((a, i) => `<div class="cell" data-sr="up" data-d="${i % 3}"><a class="card rel-card app-tile" href="/apps/${a.docs}/">`
     + (a.pg.hero ? `<span class="thumb">${img(a.pg.hero.slug, SHOT, a.pg.hero.alt, '(max-width: 760px) calc(100vw - 32px), 630px', i ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"')}</span>` : '')
     + `<span class="row"><span>${esc(a.product.toUpperCase())}</span><span>DOCS →</span></span>`
@@ -291,7 +294,7 @@ function appsHub() {
       ${tiles}
     </div>
     <div class="legal">
-      <section id="policies" data-sr="up"><span class="label">FOR EVERY APP</span><h2>Support, privacy and security</h2><ul class="results hub-links">${vendor.map((p) => `<li><span><a href="/apps/${p.slug}/">${esc(p.name)}</a>: ${esc(p.description.replace(/ \| notechdebt$/, ''))}</span></li>`).join('')}</ul></section>
+${guides.length ? `      <section id="guides" data-sr="up"><span class="label">GUIDES</span><h2>Moving to Forge apps</h2>${links(guides)}</section>\n` : ''}      <section id="policies" data-sr="up"><span class="label">FOR EVERY APP</span><h2>Support, privacy and security</h2>${links(vendor)}</section>
       <p class="legal-meta">Last updated ${esc(APPS_UPDATED)}.</p>
     </div>
   </div>

@@ -77,12 +77,12 @@ for (const p of projects.filter((p) => want(p.slug))) {
 }
 
 // App pages with an `og` name (tools/apps.mjs): the app name beside its hero screenshot.
-const appOg = appPages.filter((pg) => pg.og && pg.hero && want(pg.og));
+const appOg = appPages.filter((pg) => pg.og && (pg.hero ?? pg.ogShot) && want(pg.og));
 for (const pg of appOg) {
   rendered++;
   const html = card({
-    size: 84, label: 'ATLASSIAN MARKETPLACE APP', title: esc(pg.name), sub: pg.ogSub,
-    right: `<div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="${asset(`img/${pg.hero.slug}.webp`)}" style="object-position:left top"></div>`
+    size: pg.guide ? 60 : 84, label: pg.guide ? 'GUIDE FOR CONFLUENCE CLOUD' : 'ATLASSIAN MARKETPLACE APP', title: esc(pg.name), sub: pg.ogSub,
+    right: `<div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="${asset(`img/${(pg.hero ?? pg.ogShot).slug}.webp`)}" style="object-position:left top"></div>`
   });
   shoot(html, join(ROOT, `img/og/${pg.og}.png`), 1200, 630);
 }

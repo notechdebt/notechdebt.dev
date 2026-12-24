@@ -38,9 +38,9 @@ const shot = (r, next, prev = null) =>
 const figure = (f) => (f ? ['figure', f.slug, { alt: f.alt, caption: f.caption }] : null);
 
 // ---------- Opal ----------
-// The date Opal's docs page and its cards on the support, privacy and security pages went live.
+// The date Opal's docs page and its cards on the support, privacy and security pages went live or last changed.
 // Set to null to leave Opal out of every /apps/ page (for example while holding the page back).
-export const OPAL_LIVE = '16 November 2026';
+export const OPAL_LIVE = '24 December 2026';
 const OPAL_LISTING = 'https://marketplace.atlassian.com/apps/588271328/opal-markdown-for-confluence';
 
 // ---------- Jade ----------
@@ -152,7 +152,7 @@ export const APPS = [
     where: 'Atlassian Forge storage for your Confluence site',
     kept: 'Replaced when a block is saved again; deleted after 12 months without being saved or exported',
     outside: 'Nothing',
-    permissions: 'App storage; a read-only check of whether the current user can edit a page; reading Markdown files attached to the page a block is on; reading and writing a page only when a user runs one of Opal\'s page actions, as that user',
+    permissions: 'App storage; a read-only check of whether the current user can edit a page; reading Markdown files attached to the page a block is on; searching for, reading and writing pages and blog posts only when a user converts them, as that user',
     unlicensed: 'Read-only: blocks keep rendering and exporting, and turning them into Confluence content keeps working; editing and converting Markdown macros return when the licence is active',
   },
   JADE_LIVE && {
@@ -458,17 +458,21 @@ const pagesSource = [
           ['Mermaid diagrams', 'Images: vector graphics in PDF, high resolution in Word'],
           ['Footnotes and maths', 'Footnotes after a line at the end; maths as LaTeX code'],
         ]],
-        ['p', 'Diagram images are made when a block is saved in Opal\'s editor. A block that has never been saved there, such as one just converted from another app, exports its diagrams as code until you open it and select Save.'],
+        ['p', 'Diagram images are made when a block is saved in Opal\'s editor. For a block that has never been saved there, such as one just converted from another app, they are made the first time someone who can edit the page opens it; until then its diagrams export as code.'],
         figure(OPAL_SHOTS.export),
       ] },
       { id: 'migrate', label: 'MIGRATE', h2: 'Moving from Render Markdown', blocks: [
-        ['p', 'Render Markdown runs on Atlassian Connect, which reaches end of support on 31 January 2027. Opal converts its macros in place and keeps the Markdown exactly as written. On the page, open ••• → Apps → Convert Markdown macros to Opal.'],
+        ['p', 'Render Markdown runs on Atlassian Connect, which reaches end of support on 31 January 2027. Opal converts its macros in place and keeps the Markdown exactly as written.'],
+        ['p', '<strong>One page:</strong> open ••• → Apps → Convert Markdown macros to Opal.', { html: true }],
+        ['p', '<strong>Many pages:</strong> a Confluence admin opens Confluence settings → Opal – Markdown, leaves the space keys empty for the whole site or fills some in, and selects Find and check pages. Opal lists the pages and blog posts it can convert and what it would leave alone, before it changes anything. Then select Convert.', { html: true }],
         ['ul', [
           'Opal lists the Markdown macros it can convert, including ones inside panels, tables and layouts',
-          'Select Convert; Opal saves the page as you, with the version note "Opal: converted … Markdown macros", and the page history keeps the old version',
-          'Macros with settings Opal doesn\'t have, or without Markdown text, are listed and left as they are',
-          'You need permission to edit the page, and an active licence',
-          'If someone changes the page while the window is open, Opal changes nothing and asks you to open the action again',
+          'Opal saves each page as you, with the version note "Opal: converted … Markdown macros", and the page history keeps the old version. People who watch a page may get an email',
+          'Macros with settings Opal doesn\'t have, or without Markdown text, are listed and left as they are. Render Markdown\'s code highlighting settings are fine: code gets Opal\'s own colours',
+          'Keep the tab open while many pages convert. You can pause, and download a report at the end; if the tab closes, find pages again to go on with the rest',
+          'You need permission to edit each page, and an active licence',
+          'Converting many pages, and blog posts, came on 24 December 2026. If your site had Opal before that, a site admin has to approve the update first, because it adds three permissions: searching Confluence, and reading and writing blog posts',
+          'If someone changes a page in the meantime, Opal never overwrites their work: the page action asks you to open it again, and the settings page checks that page again first',
         ]],
         ['p', 'How to find every page that uses it, and the other ways to move: <a href="/apps/render-markdown-alternative/">Moving off Render Markdown</a>.', { html: true }],
         figure(OPAL_SHOTS.migration),
@@ -486,7 +490,7 @@ const pagesSource = [
         ['p', 'Blocks stay visible and keep exporting, so no page ever breaks, and turning them into Confluence content always works. Creating or changing blocks and converting Markdown macros need an active Opal subscription; they return as soon as it is active again.'],
       ] },
       { id: 'data', label: 'DATA', h2: 'Data and privacy', blocks: [
-        ['p', 'Opal runs on Atlassian\'s Forge platform and sends nothing outside Atlassian. Your Markdown, and the plain-text copy used for search, is saved by Confluence in your page, and attached files stay attachments of your page. Export images of each saved diagram, with the page id and save dates, are kept in Forge storage for your site; these are the data in scope for data residency. Opal reads files only from the page a block is on, and writes to a page only when someone runs one of its page actions, as that person. Details: <a href="/apps/privacy/">privacy policy</a> and <a href="/apps/security/">security policy</a>.', { html: true }],
+        ['p', 'Opal runs on Atlassian\'s Forge platform and sends nothing outside Atlassian. Your Markdown, and the plain-text copy used for search, is saved by Confluence in your page, and attached files stay attachments of your page. Export images of each saved diagram, with the page id and save dates, are kept in Forge storage for your site; these are the data in scope for data residency. Opal reads files only from the page a block is on, and writes to a page only when someone converts it, from its page actions or from Confluence settings, as that person. Details: <a href="/apps/privacy/">privacy policy</a> and <a href="/apps/security/">security policy</a>.', { html: true }],
       ] },
       { id: 'limits', label: 'LIMITS', h2: 'Known limits', blocks: [
         ['ul', [
@@ -494,7 +498,6 @@ const pagesSource = [
           'The editor saves blocks of up to 500,000 characters; larger documents converted from other apps, up to 1,000,000 characters, still show and export',
           'Confluence\'s search index takes about 250,000 characters of a block; in longer blocks Opal keeps the first 240,000 characters and each later word once, so the words are still found',
           'Exports include images for up to 20 diagrams per block; diagrams beyond that, or in places such as tables, export as code',
-          'The page actions work on pages; blog posts aren\'t supported yet',
         ]],
         ['p', 'Questions or problems: <a href="/apps/support/">support</a>, answered 24/7.', { html: true }],
       ] },
@@ -690,16 +693,16 @@ const pagesSource = [
       ] },
       { id: 'opal', label: 'WITH OPAL', h2: 'Converting your pages with Opal', blocks: [
         ['p', '<a href="/apps/opal/">Opal</a> is our Markdown app. It runs on Forge, has the Runs on Atlassian badge, and was built with this move in mind. It is free for up to 10 users and paid above that, with a free trial.', { html: true }],
-        ['p', 'Install Opal, then on each page your search found, open ••• → Apps → Convert Markdown macros to Opal.'],
+        ['p', 'Install Opal. Then, as a Confluence admin, open Confluence settings → Opal – Markdown and select Find and check pages. For a single page, open ••• → Apps → Convert Markdown macros to Opal on that page instead.'],
         ['ul', [
-          'Opal lists the macros it can convert, including ones inside panels, tables and layouts',
-          'Select Convert. The Markdown stays exactly as written, and the page history keeps the old version',
-          'Macros with settings Opal doesn\'t have, such as a chosen code highlighting style, or without Markdown text, are listed and left as they are',
-          'It converts one page at a time, and only pages: blog posts aren\'t supported yet',
-          'You need permission to edit the page, and an active licence or trial',
+          'Opal lists the pages and blog posts it can convert, including macros inside panels, tables and layouts. Nothing changes until you select Convert',
+          'The Markdown stays exactly as written, and the page history keeps the old version. People who watch a page may get an email',
+          'Macros with settings Opal doesn\'t have, or without Markdown text, are listed and left as they are. Render Markdown\'s highlighting settings are fine: code gets Opal\'s own colours',
+          'To start small, give one space key and convert that space first. A report at the end lists every page',
+          'You need permission to edit the pages, and an active licence or trial',
         ]],
         figure(OPAL_SHOTS.migration),
-        ['p', 'Afterwards, Confluence search finds the words inside each block, and exports have real headings, tables and code. If a block has Mermaid diagrams, open it once and select Save, so exports show them as images. And if you ever leave Opal, it <a href="/apps/opal/#leave">turns its blocks into Confluence content</a>, with or without a licence.', { html: true }],
+        ['p', 'Afterwards, Confluence search finds the words inside each block, and exports have real headings, tables and code. If a page has Mermaid diagrams, open it once, so exports show them as images. And if you ever leave Opal, it <a href="/apps/opal/#leave">turns its blocks into Confluence content</a>, with or without a licence.', { html: true }],
         ['p', `<a class="btn btn-acc" href="${OPAL_LISTING}" target="_blank" rel="noopener">Opal on the Atlassian Marketplace ↗</a>`, { html: true }],
       ] },
       { id: 'steps', label: 'CHECKLIST', h2: 'The move, step by step', blocks: [

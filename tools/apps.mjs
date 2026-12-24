@@ -63,7 +63,7 @@ export const ONYX_LISTED = process.env.ONYX_PREVIEW
 // ---------- Demo videos ----------
 // The MP4s live on media.notechdebt.dev (the notechdebt/media repo on GitHub Pages, its DNS record set to
 // DNS only), not on this site: Cloudflare's CDN terms don't allow serving video through it. A page's `video`
-// replaces its hero screenshot. `poster` is img/<poster>.webp (1280×720, a frame of the video). `cues` are
+// replaces its hero screenshot; a ['video', …] block shows one inside a section instead (one video per page). `poster` is img/<poster>.webp (1280×720, a frame of the video). `cues` are
 // the narration ([start s, end s, text]): build.mjs writes them to /apps/<slug>/captions.vtt and shows them
 // as the page's transcript. Re-recorded a video? Re-measure the cues and change `uploaded`.
 export const MEDIA = 'https://media.notechdebt.dev';
@@ -100,6 +100,23 @@ const OPAL_VIDEO = {
     [44.1, 45.8, 'Convert a page in one click.'],
     [49.3, 51.2, 'Same Markdown, now searchable.'],
     [52.9, 56.8, 'Opal. Free for up to ten users, on the Atlassian Marketplace.'],
+  ],
+};
+
+const OPAL_SITE_VIDEO = {
+  file: 'opal-site-conversion.mp4', poster: 'opal-site-video', seconds: 55, uploaded: '2026-12-24',
+  name: 'Move a Confluence site off Render Markdown with Opal in 55 seconds',
+  description: 'Opal converts the Markdown macros of a whole Confluence Cloud site from Confluence settings: find and check the pages, see the plan before anything changes, convert, download the report, and open a converted page. The pages are examples, and the run is sped up.',
+  cues: [
+    [0.4, 5.4, 'Moving off Render Markdown? Opal can convert your whole Confluence site in one go.'],
+    [6.0, 12.8, 'In Confluence settings, open Opal, and find your pages. Pick some spaces, or leave it empty for all of them.'],
+    [13.3, 18.2, 'Opal lists the pages and blog posts that use a Markdown macro, and checks each one.'],
+    [18.5, 23.0, 'You see what it can convert, and what it will leave alone. Nothing has changed yet.'],
+    [23.9, 28.9, 'Press Convert, and Opal works through the list. Your Markdown stays exactly as written.'],
+    [32.7, 37.0, 'Page history keeps every old version, and a report lists every page.'],
+    [39.4, 44.1, 'Open a page, and there it is: your Markdown, with callouts, code and diagrams.'],
+    [45.0, 47.5, 'And Confluence search finds the words inside.'],
+    [50.1, 54.0, 'Opal. Free for up to ten users, on the Atlassian Marketplace.'],
   ],
 };
 
@@ -694,6 +711,7 @@ const pagesSource = [
       { id: 'opal', label: 'WITH OPAL', h2: 'Converting your pages with Opal', blocks: [
         ['p', '<a href="/apps/opal/">Opal</a> is our Markdown app. It runs on Forge, has the Runs on Atlassian badge, and was built with this move in mind. It is free for up to 10 users and paid above that, with a free trial.', { html: true }],
         ['p', 'Install Opal. Then, as a Confluence admin, open Confluence settings → Opal – Markdown and select Find and check pages. For a single page, open ••• → Apps → Convert Markdown macros to Opal on that page instead.'],
+        ['video', OPAL_SITE_VIDEO],
         ['ul', [
           'Opal lists the pages and blog posts it can convert, including macros inside panels, tables and layouts. Nothing changes until you select Convert',
           'The Markdown stays exactly as written, and the page history keeps the old version. People who watch a page may get an email',

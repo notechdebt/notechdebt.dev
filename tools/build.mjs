@@ -198,6 +198,7 @@ function appBlock([kind, a, b], opts = {}) {
   if (kind === 'figure') return appFigure(a, b.alt, b.caption, '(max-width: 852px) calc(100vw - 32px), 820px', ' loading="lazy" decoding="async"');
   const t = (x) => ((b && b.html) || opts.html ? x : esc(x));
   if (kind === 'p') return `<p>${t(a)}</p>`;
+  if (kind === 'video') return videoFigure(opts.page, a);
   if (kind === 'ul') return `<ul class="results">${a.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>`;
   // One card per app: its name, then a labelled row for each requested key (reads well at any width).
   if (kind === 'apps') return `<div class="app-cards">${APPS.map((app) => `<div class="app-card"><h3>${esc(app.name)}</h3><dl>${a.filter((k) => k !== 'name').map((k) => `<div><dt>${esc(APP_COLUMNS[k])}</dt><dd>${esc(app[k])}</dd></div>`).join('')}</dl></div>`).join('')}</div>`;
@@ -205,7 +206,8 @@ function appBlock([kind, a, b], opts = {}) {
   throw new Error(`tools/apps.mjs: unknown block type ${kind}`);
 }
 
-// A page's demo video (tools/apps.mjs `video`): shown in place of the hero screenshot, with its transcript.
+// A page's demo video (tools/apps.mjs): `video` shows in place of the hero screenshot, a ['video', …] block inside
+// its section; both with the transcript.
 // The MP4 comes from media.notechdebt.dev; the captions (/apps/<slug>/captions.vtt) and poster from this site.
 const transcript = (v) => v.cues.map((c) => c[2]).join(' ');
 function vttTime(s) {
@@ -215,17 +217,17 @@ function vttTime(s) {
 }
 const vtt = (v) => `WEBVTT\n\n${v.cues.map(([a, b, t], i) => `${i + 1}\n${vttTime(a)} --> ${vttTime(b)}\n${t}\n`).join('\n')}`;
 
-function appVideo(pg) {
-  const v = pg.video;
-  return `    <div class="app-hero" data-sr="scale"><figure class="app-video">`
+const videoOf = (pg) => pg.video ?? pg.sections.flatMap((sec) => sec.blocks).find((b) => b[0] === 'video')?.[1];
+function videoFigure(pg, v) {
+  return `<figure class="app-video">`
     + `<video controls playsinline preload="none" width="1280" height="720" poster="/img/${v.poster}.webp" aria-label="${esc(v.name)}">`
     + `<source src="${MEDIA}/${v.file}" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/apps/${pg.slug}/captions.vtt">`
     + `<a href="${MEDIA}/${v.file}">Watch the video (MP4)</a></video>`
-    + `<figcaption><details><summary>Transcript · ${v.seconds} seconds</summary><p>${esc(transcript(v))}</p></details></figcaption></figure></div>\n`;
+    + `<figcaption><details><summary>Transcript · ${v.seconds} seconds</summary><p>${esc(transcript(v))}</p></details></figcaption></figure>`;
 }
 
 function videoObject(pg, url) {
-  const v = pg.video;
+  const v = videoOf(pg);
   return {
     '@type': 'VideoObject', '@id': url + '#video', name: v.name, description: v.description,
     thumbnailUrl: `${SITE}/img/${v.poster}.webp`, uploadDate: v.uploaded, duration: `PT${v.seconds}S`,
@@ -243,8 +245,8 @@ function appPage(pg) {
       <div><span class="label">${esc(VENDOR.toUpperCase())} · ${pg.guide ? 'GUIDE' : 'ATLASSIAN MARKETPLACE APPS'}</span><h1>${esc(pg.name)}</h1></div>
       <p class="pv-one">${esc(pg.one)}</p>
     </div>
-${pg.video ? appVideo(pg) : pg.hero ? `    <div class="app-hero" data-sr="scale">${appFigure(pg.hero.slug, pg.hero.alt, '', '(max-width: 1312px) calc(100vw - 32px), 1280px', ' fetchpriority="high"')}</div>\n` : ''}    <div class="legal">
-${pg.sections.map((sec) => `      <section id="${sec.id}" data-sr="up"><span class="label">${esc(sec.label)}</span><h2>${esc(sec.h2)}</h2>${sec.blocks.map((b) => appBlock(b)).join('')}</section>`).join('\n')}
+${pg.video ? `    <div class="app-hero" data-sr="scale">${videoFigure(pg, pg.video)}</div>\n` : pg.hero ? `    <div class="app-hero" data-sr="scale">${appFigure(pg.hero.slug, pg.hero.alt, '', '(max-width: 1312px) calc(100vw - 32px), 1280px', ' fetchpriority="high"')}</div>\n` : ''}    <div class="legal">
+${pg.sections.map((sec) => `      <section id="${sec.id}" data-sr="up"><span class="label">${esc(sec.label)}</span><h2>${esc(sec.h2)}</h2>${sec.blocks.map((b) => appBlock(b, { page: pg })).join('')}</section>`).join('\n')}
       <p class="legal-meta">Last updated ${esc(pg.updated ?? APPS_UPDATED)}. ${esc(pg.meta ?? `Applies to every ${VENDOR} app on the Atlassian Marketplace.`)} Also see: ${others}.</p>
     </div>
   </div>
@@ -260,10 +262,10 @@ ${pg.sections.map((sec) => `      <section id="${sec.id}" data-sr="up"><span cla
           '@type': 'WebPage', '@id': url + '#webpage', url, name: pg.title, description: pg.description, inLanguage: 'en', isPartOf: { '@id': SITE + '/#website' }, breadcrumb: { '@id': url + '#breadcrumb' },
           ...(pg.published ? { datePublished: pg.published, author: { '@id': SITE + '/#kristo' }, publisher: { '@id': SITE + '/#org' } } : {}),
           ...(pg.hero ? { primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE}/img/${pg.hero.slug}.webp`, width: SHOT[0], height: SHOT[1] } } : {}),
-          ...(pg.video ? { video: { '@id': url + '#video' } } : {})
+          ...(videoOf(pg) ? { video: { '@id': url + '#video' } } : {})
         },
         breadcrumb(path, [['Home', '/'], ['Apps', '/apps/'], [pg.name]]),
-        ...(pg.video ? [videoObject(pg, url)] : [])
+        ...(videoOf(pg) ? [videoObject(pg, url)] : [])
       ]
     },
     main
@@ -329,7 +331,7 @@ projects.forEach((p, i) => write(`work/${p.slug}/index.html`, projectPage(p, i))
 write('work/index.html', workIndex());
 write('apps/index.html', appsHub());
 appPages.forEach((pg) => write(`apps/${pg.slug}/index.html`, appPage(pg)));
-appPages.filter((pg) => pg.video).forEach((pg) => write(`apps/${pg.slug}/captions.vtt`, vtt(pg.video)));
+appPages.filter(videoOf).forEach((pg) => write(`apps/${pg.slug}/captions.vtt`, vtt(videoOf(pg))));
 write('404.html', notFound());
 
 // ---------- sitemap: lastmod is the last commit that touched a page's sources, or today if they have uncommitted changes ----------
@@ -343,7 +345,7 @@ function lastmod(sources) {
   } catch { return today; }
 }
 const PAGE_SOURCES = ['tools/projects.mjs', 'tools/build.mjs'];
-const urls = [['/', ['index.html']], [WORK.path, PAGE_SOURCES], ...projects.map((p) => [`/work/${p.slug}/`, PAGE_SOURCES]), ['/apps/', ['tools/apps.mjs', 'tools/build.mjs']], ...appPages.map((pg) => [`/apps/${pg.slug}/`, ['tools/apps.mjs', 'tools/build.mjs'], pg.video])];
+const urls = [['/', ['index.html']], [WORK.path, PAGE_SOURCES], ...projects.map((p) => [`/work/${p.slug}/`, PAGE_SOURCES]), ['/apps/', ['tools/apps.mjs', 'tools/build.mjs']], ...appPages.map((pg) => [`/apps/${pg.slug}/`, ['tools/apps.mjs', 'tools/build.mjs'], videoOf(pg)])];
 const xml = (t) => esc(t).replace(/'/g, '&apos;');
 const sitemapVideo = (v) => `<video:video><video:thumbnail_loc>${SITE}/img/${v.poster}.webp</video:thumbnail_loc><video:title>${xml(v.name)}</video:title>`
   + `<video:description>${xml(v.description)}</video:description><video:content_loc>${MEDIA}/${v.file}</video:content_loc>`
@@ -374,7 +376,7 @@ const appShots = appPages.flatMap((pg) => [pg.hero?.slug, ...pg.sections.flatMap
 const missing = projects.flatMap((p) => [`img/${p.slug}.webp`, `img/${p.slug}-640.webp`, `img/${p.slug}-960.webp`, `img/og/${p.slug}.png`])
   .concat(appShots.flatMap((s) => [`img/${s}.webp`, `img/${s}-640.webp`, `img/${s}-960.webp`, `img/${s}-1840.webp`]))
   .concat(appPages.filter((pg) => pg.og).map((pg) => `img/og/${pg.og}.png`), 'img/og/home.png')
-  .concat(appPages.filter((pg) => pg.video).map((pg) => `img/${pg.video.poster}.webp`))
+  .concat(appPages.filter(videoOf).map((pg) => `img/${videoOf(pg).poster}.webp`))
   .concat(APPS.filter((a) => a.docs).map((a) => `img/${a.logo}.webp`), 'img/og/apps.png').filter((f) => !existsSync(join(ROOT, f)));
 console.log(`Built ${out.length} files: ${out.join(', ')}`);
 if (missing.length) console.warn(`Missing images (run node tools/images.mjs for og/*.png): ${missing.join(', ')}`);

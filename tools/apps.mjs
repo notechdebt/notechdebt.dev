@@ -52,6 +52,13 @@ export const JADE_LIVE = '20 December 2026';
 // The date Onyx's docs page and its cards on the support, privacy and security pages went live
 // (null leaves Onyx out of every /apps/ page).
 export const ONYX_LIVE = '22 December 2026';
+// Set this once Atlassian has approved Onyx: it adds the Marketplace link to Onyx's tile and publishes the guide
+// /apps/plantuml-data-center-to-cloud/. Re-check the guide's facts that day and use it for both dates:
+//   { url: 'https://marketplace.atlassian.com/apps/559192343/…', published: '2027-01-05', updated: '5 January 2027' }
+// Until then, see both locally with: ONYX_PREVIEW=1 node tools/build.mjs
+export const ONYX_LISTED = process.env.ONYX_PREVIEW
+  ? { url: 'https://marketplace.atlassian.com/apps/559192343', published: '2026-12-24', updated: '24 December 2026' }
+  : null;
 
 // ---------- Demo videos ----------
 // The MP4s live on media.notechdebt.dev (the notechdebt/media repo on GitHub Pages, its DNS record set to
@@ -163,7 +170,7 @@ export const APPS = [
   },
   ONYX_LIVE && {
     name: 'Onyx – PlantUML Diagrams for Confluence',
-    docs: 'onyx', logo: 'onyx-logo', marketplace: null,
+    docs: 'onyx', logo: 'onyx-logo', marketplace: ONYX_LISTED?.url ?? null,
     tagline: 'PlantUML diagrams drawn inside Atlassian, with a live editor, C4 built in and one-click conversion of Data Center PlantUML macros.',
     product: 'Confluence Cloud',
     platform: 'Atlassian Forge, Runs on Atlassian',
@@ -598,7 +605,7 @@ const pagesSource = [
         figure(ONYX_SHOTS.lightDark),
       ] },
       { id: 'export', label: 'EXPORT AND SEARCH', h2: 'PDF, Word, page history and search', blocks: [
-        ['p', 'When you save a diagram, the editor also saves images of it for exports: PDF gets a vector image, Word and page history a high-resolution PNG. A diagram that has never been saved in Onyx\'s editor, such as one just converted, or one with an error, exports as its PlantUML code until you open it and select Save.'],
+        ['p', 'When you save a diagram in the editor, or convert one, Onyx also saves images of it for exports: PDF gets a vector image, Word and page history a high-resolution PNG. If a diagram has no saved image, for example because its code has an error, Word and page history show its PlantUML code until you open it and save it without the error.'],
         ['p', 'Onyx also saves the diagram\'s words, such as participant names, labels and notes, for Confluence\'s search index, so pages turn up for the text inside their diagrams.'],
       ] },
       { id: 'migrate', label: 'MIGRATE', h2: 'Moving from Data Center', blocks: [
@@ -610,6 +617,7 @@ const pagesSource = [
           'Code blocks inside panels, lists or quotes are left too, because Confluence doesn\'t allow apps there; move them out to convert them',
           'You need permission to edit the page, and an active licence. If someone changes the page while the window is open, Onyx changes nothing and asks you to open the action again',
         ]],
+        ONYX_LISTED && ['p', 'How to find every page with a PlantUML macro, and the other ways to move: <a href="/apps/plantuml-data-center-to-cloud/">Moving PlantUML to Confluence Cloud</a>.', { html: true }],
         figure(ONYX_SHOTS.migration),
       ] },
       { id: 'licence', label: 'LICENSING', h2: 'Without an active licence', blocks: [
@@ -703,6 +711,93 @@ const pagesSource = [
           'Run the search again, then uninstall Render Markdown once it finds nothing',
         ]],
         ['p', 'Stuck on a page? <a href="/apps/support/">Write to us</a>, whichever option you choose.', { html: true }],
+      ] },
+    ],
+  },
+  ONYX_LISTED && {
+    guide: true,
+    published: ONYX_LISTED.published,
+    updated: ONYX_LISTED.updated,
+    slug: 'plantuml-data-center-to-cloud',
+    name: 'Moving PlantUML to Confluence Cloud',
+    title: 'Migrate PlantUML from Confluence Data Center to Cloud | notechdebt',
+    description: 'PlantUML macros show "Error loading the extension!" after a move to Confluence Cloud. How to find the pages, compare the options and get the diagrams back.',
+    one: 'After a move from Data Center to Confluence Cloud, PlantUML macros show "Error loading the extension!" instead of a diagram. The code is still in the page. Here is how to find those pages, what to sort out before you move, and how to get the diagrams back.',
+    meta: 'PlantUML for Confluence is made by avono AG. We are not affiliated with avono or the PlantUML project, and we make Onyx, one of the options on this page.',
+    og: 'plantuml-data-center-to-cloud',
+    ogShot: ONYX_SHOTS.migration,
+    ogSub: 'Why migrated PlantUML macros show an error, how to find them, and how to get the diagrams back.',
+    sections: [
+      { id: 'what-happens', label: 'WHAT HAPPENS', h2: 'Why the diagrams disappear', blocks: [
+        ['p', 'On Data Center, many teams draw PlantUML with <a href="https://marketplace.atlassian.com/apps/41025/plantuml-for-confluence" target="_blank" rel="noopener">PlantUML for Confluence</a> by avono, a free app. In December 2026 its Marketplace listing offers no Cloud version. Your pages move to Cloud with the macros in them, but nothing there can draw them, so each one shows "Error loading the extension!".', { html: true }],
+        ['p', 'The macro keeps its PlantUML code inside the page. To see it, open the page in Cloud and choose ••• → Advanced details → View Storage Format.'],
+        ['p', 'Data Center itself <a href="https://www.atlassian.com/licensing/data-center-end-of-life" target="_blank" rel="noopener">becomes read-only on 28 March 2029</a>, so there is time to do this carefully, page by page if you need to.', { html: true }],
+      ] },
+      { id: 'find', label: 'FIND YOUR PAGES', h2: 'List every page with a PlantUML macro', blocks: [
+        ['p', 'avono\'s main macro is called plantuml, and Confluence can search for pages by macro. In Cloud, open this address with your own site\'s name in it:'],
+        ['p', '<code>https://your-site.atlassian.net/wiki/search?cql=macro%3Dplantuml</code>', { html: true }],
+        ['ul', [
+          'The results show only pages you are allowed to see, so ask a Confluence admin to run it for the whole site',
+          'The same app has other macros. Run the search again with plantumlrender, flowchart, flowchartrender, linkgraph and spacegraph in place of plantuml',
+          'Run it again at the end: what it still finds is what you have left to do',
+        ]],
+        ['p', 'Still on Data Center? Atlassian\'s <a href="https://support.atlassian.com/migration/docs/assess-apps-with-the-confluence-cloud-migration-assistant/" target="_blank" rel="noopener">migration assistant</a> shows how many pages each app\'s macros appear on, under Assess your apps.', { html: true }],
+      ] },
+      { id: 'before', label: 'BEFORE YOU MOVE', h2: 'What to sort out while the old site still works', blocks: [
+        ['p', 'Most sequence, class, activity, state and component diagrams move without changes. These need a look first, because Cloud apps often can\'t draw them:'],
+        ['table', ['On your pages', 'What to do'], [
+          ['Shared includes', 'A diagram that uses !include with an attachment or another page, such as !include ^common.iuml: copy the shared text into the diagram'],
+          ['ditaa, dot, JCCKit', 'Save the picture from the old page, or redraw it as a PlantUML activity or component diagram. The same goes for the flowchart macro'],
+          ['Page graphs', 'linkgraph and spacegraph draw your page structure and have no diagram code to move. Save a picture if you need a record'],
+          ['Page links', 'Links such as [[SPACE:Page]] may not work in a Cloud app: replace them with the page\'s full Cloud address after the move'],
+          ['Macro titles', 'A title set in the macro\'s settings may not move with the code: add a title line to the code instead'],
+        ]],
+        ['p', 'Take screenshots of your most complicated diagrams too. Data Center lays them out with Graphviz, and an app that uses another layout engine can place the boxes differently.'],
+      ] },
+      { id: 'options', label: 'OPTIONS', h2: 'Three ways to get the diagrams back', blocks: [
+        ['table', ['Option', 'Good when', 'Keep in mind'], [
+          ['Convert first', 'You are still on Data Center and can change pages there', 'You need an app that runs on both sides. Stratus Add-ons\' PlantUML app has a Data Center converter for avono\'s macros and a Cloud version'],
+          ['Move first', 'You are on Cloud already, or don\'t want to touch the old site', 'You need a Cloud app that converts the macros. Pages show the error until they are converted, so convert the busiest ones first'],
+          ['Keep pictures', 'Nobody will change the diagram again', 'Manual work, and the picture can\'t be edited or searched. Paste the code below it in an expand'],
+        ]],
+        ['p', 'Stratus describes the first route in its <a href="https://stratus-addons.atlassian.net/wiki/spaces/PDFC/pages/487751713/Converting+third+party+macros" target="_blank" rel="noopener">conversion guide</a>. For the second, <a href="https://marketplace.atlassian.com/search?query=plantuml&amp;product=confluence" target="_blank" rel="noopener">search the Marketplace for PlantUML</a>: several Cloud apps convert these macros, and some of them are free.', { html: true }],
+      ] },
+      { id: 'compare', label: 'CHOOSING AN APP', h2: 'What to check in a PlantUML app', blocks: [
+        ['ul', [
+          'How it converts: some apps do the whole site in one run, others, Onyx included, one page at a time. With hundreds of pages, that matters more than anything else here',
+          'Where the diagram is drawn. Some apps send your code to a PlantUML server. The Privacy and Security tab of the listing says whether data leaves Atlassian, and the Runs on Atlassian badge is a good sign',
+          'Whether it draws what you use: try a C4 diagram, a diagram with !include and your largest class diagram',
+          'Whether Confluence search finds the words inside diagrams, and whether PDF and Word exports show the diagrams',
+          'What happens to your pages if you stop paying',
+          'What it costs for your number of users',
+        ]],
+      ] },
+      { id: 'onyx', label: 'WITH ONYX', h2: 'Converting your pages with Onyx', blocks: [
+        ['p', '<a href="/apps/onyx/">Onyx</a> is our PlantUML app. It runs the official PlantUML engine in your browser, so no diagram code leaves Atlassian. It is free for up to 10 users and paid above that, with a free trial.', { html: true }],
+        ['p', 'Install Onyx, then on each page your search found, open ••• → Apps → Convert PlantUML to Onyx.'],
+        ['ul', [
+          'Onyx lists every plantuml macro and PlantUML code block on the page with a preview, including macros inside tables and panels',
+          'Untick any you want to leave, then select Convert. The code stays as written, and the page history keeps the old version',
+          'It lists but leaves alone ditaa, dot and JCCKit diagrams, and diagrams that include a file, a page or a web address. C4 and ArchiMate includes work',
+          'It doesn\'t convert the app\'s other macros, such as flowchart, or settings such as title, border and alignment',
+          'It converts one page at a time, and only pages: blog posts aren\'t supported yet',
+          'You need permission to edit the page, and an active licence or trial',
+        ]],
+        figure(ONYX_SHOTS.migration),
+        ['p', 'Converted diagrams are ready for PDF and Word exports straight away, and Confluence search finds the words inside them. If your licence ever ends, they stay visible and keep exporting.'],
+        ['p', `<a class="btn btn-acc" href="${ONYX_LISTED.url}" target="_blank" rel="noopener">Onyx on the Atlassian Marketplace ↗</a>`, { html: true }],
+      ] },
+      { id: 'steps', label: 'CHECKLIST', h2: 'The move, step by step', blocks: [
+        ['ul', [
+          'Count your pages with PlantUML macros, and note which use includes, ditaa, dot or the flowchart macro',
+          'Move one test space to Cloud first, and check that the code is still in its macros',
+          'Pick an app, and convert a copy of your most complicated page',
+          'Compare it with your screenshot, and check it in search and in a PDF export',
+          'Convert the rest, starting with the pages people use most',
+          'Run the search again, and deal with what is left by hand',
+          'Keep the old site readable until the search finds nothing you still need',
+        ]],
+        ['p', 'Stuck on a diagram? <a href="/apps/support/">Write to us</a>, whichever option you choose.', { html: true }],
       ] },
     ],
   },

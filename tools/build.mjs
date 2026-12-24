@@ -294,7 +294,7 @@ function appsHub() {
       ${tiles}
     </div>
     <div class="legal">
-${guides.length ? `      <section id="guides" data-sr="up"><span class="label">GUIDES</span><h2>Moving to Forge apps</h2>${links(guides)}</section>\n` : ''}      <section id="policies" data-sr="up"><span class="label">FOR EVERY APP</span><h2>Support, privacy and security</h2>${links(vendor)}</section>
+${guides.length ? `      <section id="guides" data-sr="up"><span class="label">GUIDES</span><h2>Moving from an older app</h2>${links(guides)}</section>\n` : ''}      <section id="policies" data-sr="up"><span class="label">FOR EVERY APP</span><h2>Support, privacy and security</h2>${links(vendor)}</section>
       <p class="legal-meta">Last updated ${esc(APPS_UPDATED)}.</p>
     </div>
   </div>

@@ -228,6 +228,8 @@ img{max-width:100%}
 .legal h2{margin:10px 0 16px;font-weight:800;font-size:28px;letter-spacing:-.03em}
 .legal p{margin:0 0 14px;font-size:17px;line-height:1.65;color:#C9D9EE}
 .legal p a,.legal-meta a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.legal p a.btn-acc{color:#0B2342;text-decoration:none}
+.legal p code{font-family:var(--mono);font-size:.88em;overflow-wrap:anywhere}
 .legal .results{margin:0 0 14px}
 .legal-table{overflow-x:auto;margin:6px 0 16px;border:1.5px solid var(--soft)}
 .legal-table table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}

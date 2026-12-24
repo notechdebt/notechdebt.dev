@@ -6,7 +6,8 @@
 // · ['figure', image slug, { alt, caption }].
 // `html: true` marks text that contains links (written here, never user input).
 // Page images: img/<slug>.webp (1280 wide), -960, -640 and -1840 (opened on click), all 1840x900 in proportion;
-// `hero` is shown under the page title, `og` names the social preview img/og/<og>.png (node tools/images.mjs).
+// `hero` is shown under the page title, `og` names the social preview img/og/<og>.png (node tools/images.mjs),
+// which shows `hero`, or `ogShot` on a page without one.
 // Section labels are numbered automatically (end of this file): write `label: 'EDITOR'`, not '02 · EDITOR'.
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -40,6 +41,7 @@ const figure = (f) => (f ? ['figure', f.slug, { alt: f.alt, caption: f.caption }
 // The date Opal's docs page and its cards on the support, privacy and security pages went live.
 // Set to null to leave Opal out of every /apps/ page (for example while holding the page back).
 export const OPAL_LIVE = '16 November 2026';
+const OPAL_LISTING = 'https://marketplace.atlassian.com/apps/588271328/opal-markdown-for-confluence';
 
 // ---------- Jade ----------
 // The date Jade's docs page and its cards on the support, privacy and security pages went live
@@ -135,7 +137,7 @@ export const APPS = [
   },
   OPAL_LIVE && {
     name: 'Opal – Markdown for Confluence',
-    docs: 'opal', logo: 'opal-logo', marketplace: 'https://marketplace.atlassian.com/apps/588271328/opal-markdown-for-confluence',
+    docs: 'opal', logo: 'opal-logo', marketplace: OPAL_LISTING,
     tagline: 'Markdown in Confluence that search can find, with a live preview, Mermaid diagrams, real Word and PDF exports, and no lock-in.',
     product: 'Confluence Cloud',
     platform: 'Atlassian Forge, Runs on Atlassian',
@@ -461,6 +463,7 @@ const pagesSource = [
           'You need permission to edit the page, and an active licence',
           'If someone changes the page while the window is open, Opal changes nothing and asks you to open the action again',
         ]],
+        ['p', 'How to find every page that uses it, and the other ways to move: <a href="/apps/render-markdown-alternative/">Moving off Render Markdown</a>.', { html: true }],
         figure(OPAL_SHOTS.migration),
       ] },
       { id: 'leave', label: 'NO LOCK-IN', h2: 'Turn blocks into Confluence content', blocks: [
@@ -625,6 +628,81 @@ const pagesSource = [
           'The page action works on pages; blog posts aren\'t supported yet',
         ]],
         ['p', 'Questions or problems: <a href="/apps/support/">support</a>, answered 24/7.', { html: true }],
+      ] },
+    ],
+  },
+  // ---------- Guides ----------
+  // `guide: true` pages answer a question people search for. /apps/ lists them under Guides, and `updated`
+  // is their own "Last updated" date (their facts are checked on that day, not with the apps' releases).
+  OPAL_LIVE && {
+    guide: true,
+    published: '2026-12-24',
+    updated: '24 December 2026',
+    slug: 'render-markdown-alternative',
+    name: 'Moving off Render Markdown',
+    title: 'Render Markdown Alternative for Confluence Cloud | notechdebt',
+    description: 'Render Markdown for Confluence runs on Atlassian Connect, which loses support on 31 January 2027. How to find your pages, compare the options and move them.',
+    one: 'Render Markdown runs on Atlassian Connect, which reaches end of support on 31 January 2027. Here is what that means for your Confluence pages, how to find the ones that use it, and three ways forward.',
+    meta: 'Render Markdown is made by StreamlineSoft. We are not affiliated with them, and we make Opal, one of the options on this page.',
+    og: 'render-markdown-alternative',
+    ogShot: OPAL_SHOTS.migration,
+    ogSub: 'What Connect\'s end of support means for your pages, how to find them, and three ways forward.',
+    sections: [
+      { id: 'what-changes', label: 'WHAT CHANGES', h2: 'What happens on 31 January 2027', blocks: [
+        ['p', 'Atlassian apps used to be built on a platform called Connect. Atlassian is replacing it with Forge, and support for Connect ends on 31 January 2027. <a href="https://marketplace.atlassian.com/apps/1212654/render-markdown" target="_blank" rel="noopener">Render Markdown</a> is a Connect app, and its latest release on the Marketplace is from October 2021.', { html: true }],
+        ['p', 'Your pages don\'t go blank that day. <a href="https://support.atlassian.com/organization-administration/docs/prepare-your-apps-for-connect-end-of-support/" target="_blank" rel="noopener">Atlassian\'s guidance for admins</a> says installed Connect apps stay installed, but are unsupported and may break without notice. It gives no shutdown date. It advises asking the developer for a migration plan, and looking at alternatives if there isn\'t one.', { html: true }],
+        ['p', 'So there is no need to rush, but it is better to move while the old macros still show their content and you can compare before and after.'],
+      ] },
+      { id: 'find', label: 'FIND YOUR PAGES', h2: 'List every page that uses it', blocks: [
+        ['p', 'Render Markdown\'s macro is called markdown, and Confluence can search for pages by macro. Open this address, with your own site\'s name in it:'],
+        ['p', '<code>https://your-site.atlassian.net/wiki/search?cql=macro%3Dmarkdown</code>', { html: true }],
+        ['ul', [
+          'The results show only pages you are allowed to see, so ask a Confluence admin to run it for the whole site',
+          'Other Markdown apps can use the same macro name; open a page or two to check which app it is',
+          'Run the search again at the end: when it finds nothing, the move is done',
+        ]],
+      ] },
+      { id: 'options', label: 'OPTIONS', h2: 'Three ways forward', blocks: [
+        ['table', ['Option', 'Good when', 'Keep in mind'], [
+          ['Wait', 'You have few pages, or can live with a macro that may stop working', 'In December 2026 its listing and documentation mention no Forge version; ask StreamlineSoft about their plans'],
+          ['Native content', 'Nobody needs to edit the text as Markdown again', 'Manual work: copy the text out of each macro and paste it into the page'],
+          ['Another app', 'Your team writes in Markdown, or pastes it from Git or AI tools', 'Choose one that runs on Forge, or you will have to move again'],
+        ]],
+        ['p', 'About native content: <a href="https://community.atlassian.com/forums/Confluence-questions/Import-markdown-into-Confluence/qaa-p/1866270" target="_blank" rel="noopener">Confluence Cloud converts Markdown</a> when you paste it into the editor. Afterwards it is ordinary page content that can\'t be edited as Markdown, and people report that Mermaid diagrams stay as code. Try it on a copy of a page first.', { html: true }],
+      ] },
+      { id: 'compare', label: 'CHOOSING AN APP', h2: 'What to check in a Markdown app', blocks: [
+        ['ul', [
+          'It runs on Forge. The Runs on Atlassian badge on its Marketplace listing also means the app is hosted by Atlassian',
+          'It can convert the macros you already have, instead of leaving you to copy each one',
+          'Confluence search finds the words inside its blocks',
+          'PDF and Word exports include the content',
+          'You can get your content out again if you stop using it',
+          'What it costs for your number of users. Render Markdown is free, and many of the alternatives are not',
+        ]],
+      ] },
+      { id: 'opal', label: 'WITH OPAL', h2: 'Converting your pages with Opal', blocks: [
+        ['p', '<a href="/apps/opal/">Opal</a> is our Markdown app. It runs on Forge, has the Runs on Atlassian badge, and was built with this move in mind. It is free for up to 10 users and paid above that, with a free trial.', { html: true }],
+        ['p', 'Install Opal, then on each page your search found, open ••• → Apps → Convert Markdown macros to Opal.'],
+        ['ul', [
+          'Opal lists the macros it can convert, including ones inside panels, tables and layouts',
+          'Select Convert. The Markdown stays exactly as written, and the page history keeps the old version',
+          'Macros with settings Opal doesn\'t have, such as a chosen code highlighting style, or without Markdown text, are listed and left as they are',
+          'It converts one page at a time, and only pages: blog posts aren\'t supported yet',
+          'You need permission to edit the page, and an active licence or trial',
+        ]],
+        figure(OPAL_SHOTS.migration),
+        ['p', 'Afterwards, Confluence search finds the words inside each block, and exports have real headings, tables and code. If a block has Mermaid diagrams, open it once and select Save, so exports show them as images. And if you ever leave Opal, it <a href="/apps/opal/#leave">turns its blocks into Confluence content</a>, with or without a licence.', { html: true }],
+        ['p', `<a class="btn btn-acc" href="${OPAL_LISTING}" target="_blank" rel="noopener">Opal on the Atlassian Marketplace ↗</a>`, { html: true }],
+      ] },
+      { id: 'steps', label: 'CHECKLIST', h2: 'The move, step by step', blocks: [
+        ['ul', [
+          'Run the search and note how many pages you have',
+          'Pick an option, and try it on a copy of your most complicated page',
+          'Check that page in light and dark mode, in search and in a PDF export',
+          'Move the rest, starting with the pages people use most',
+          'Run the search again, then uninstall Render Markdown once it finds nothing',
+        ]],
+        ['p', 'Stuck on a page? <a href="/apps/support/">Write to us</a>, whichever option you choose.', { html: true }],
       ] },
     ],
   },

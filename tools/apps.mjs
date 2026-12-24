@@ -38,9 +38,9 @@ const shot = (r, next, prev = null) =>
 const figure = (f) => (f ? ['figure', f.slug, { alt: f.alt, caption: f.caption }] : null);
 
 // ---------- Opal ----------
-// The date Opal's docs page and its cards on the support, privacy and security pages went live.
+// The date Opal's docs page and its cards on the support, privacy and security pages went live or last changed.
 // Set to null to leave Opal out of every /apps/ page (for example while holding the page back).
-export const OPAL_LIVE = '16 November 2026';
+export const OPAL_LIVE = '24 December 2026';
 const OPAL_LISTING = 'https://marketplace.atlassian.com/apps/588271328/opal-markdown-for-confluence';
 
 // ---------- Jade ----------
@@ -471,6 +471,7 @@ const pagesSource = [
           'Macros with settings Opal doesn\'t have, or without Markdown text, are listed and left as they are. Render Markdown\'s code highlighting settings are fine: code gets Opal\'s own colours',
           'Keep the tab open while many pages convert. You can pause, and download a report at the end; if the tab closes, find pages again to go on with the rest',
           'You need permission to edit each page, and an active licence',
+          'Converting many pages, and blog posts, came on 24 December 2026. If your site had Opal before that, a site admin has to approve the update first, because it adds three permissions: searching Confluence, and reading and writing blog posts',
           'If someone changes a page in the meantime, Opal never overwrites their work: the page action asks you to open it again, and the settings page checks that page again first',
         ]],
         ['p', 'How to find every page that uses it, and the other ways to move: <a href="/apps/render-markdown-alternative/">Moving off Render Markdown</a>.', { html: true }],
